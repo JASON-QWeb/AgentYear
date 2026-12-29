@@ -1,0 +1,74 @@
+# Local dependencies and reproducible build outputs
+/node_modules/
+/build/
+/dist/
+/release/
+/coverage/
+*.dmg
+*.app/
+*.icns
+*.iconset/
+*.dSYM/
+*.test
+*.prof
+/agent-year
+/AgentYear
+
+# Personal reports, imports, scanner fixtures and temporary files
+/private/
+/exports/
+/imports/
+/reports/
+/screenshots/
+/tmp/
+*.csv
+*.jsonl
+*.jsonl.zst
+*.jsonl.zstd
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.vscdb*
+*.log
+*.png
+*.zip
+*.tmp
+
+# Local signing credentials and configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.keychain*
+.npmrc
+
+# macOS and editor state
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.Icon?
+.vscode/
+.idea/
+*.xcuserstate
+xcuserdata/
+*.swp
+
+# Windows builds
+*.exe
+*.syso
+*.msi
+*.pdb
+
+# Public, synthetic product previews only
+!/docs/images/home.png
+!/docs/images/machines.png
+!/docs/images/models.png
+!/docs/images/share.png
