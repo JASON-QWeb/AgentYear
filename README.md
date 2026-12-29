@@ -1,5 +1,7 @@
 <h1 align="center">AgentYear</h1>
 
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <strong>你和 AI 编程助手的年度回顾</strong><br>
   把一年的 Token 用量、常用模型和活跃时段做成一张分享卡。
@@ -8,9 +10,9 @@
 <p align="center">本地生成 · 无需登录 · 跨设备合并</p>
 
 <p align="center">
-  下载 &nbsp;<a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.0/AgentYear-0.1.0-universal.dmg"><strong>macOS 版</strong></a> ·
-  <a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.0/AgentYear-0.1.0-windows-x64-setup.exe"><strong>Windows 安装版</strong></a> ·
-  <a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.0/AgentYear-0.1.0-windows-x64.exe" title="Windows x64 便携版">便携版</a>
+  下载 &nbsp;<a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-universal.dmg"><strong>macOS 版</strong></a> ·
+  <a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-windows-x64-setup.exe"><strong>Windows 安装版</strong></a> ·
+  <a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-windows-x64.exe" title="Windows x64 便携版">便携版</a>
 </p>
 
 [![年度分享卡示例，展示模型用量、最忙时段、提示词数和活跃天数](docs/images/share.png)](docs/images/share.png)
@@ -31,7 +33,7 @@
 
 默认跟随系统语言，首页可切换中英文。没找到记录时，点 **添加目录** 选择日志文件夹。
 
-[版本说明与校验值](https://github.com/JASON-QWeb/AgentYear/releases/tag/v0.1.0)
+[版本说明与校验值](https://github.com/JASON-QWeb/AgentYear/releases/tag/v0.1.1)
 
 </details>
 

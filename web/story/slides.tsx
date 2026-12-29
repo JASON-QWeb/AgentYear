@@ -1293,11 +1293,11 @@ export function SpendSlide({ report, vp }: SlideProps) {
       vp={vp}
       title={
         <T>
-          You ran at least{" "}
+          At API rates, your agent usage would have cost at least{" "}
           <Key>
             <Count to={Math.round(spend.totalUsd)} fmt={(n) => format.dollars(n, locale)} />
-          </Key>{" "}
-          worth of agents in T3 Code.
+          </Key>
+          .
         </T>
       }
       line={
@@ -1313,7 +1313,7 @@ export function SpendSlide({ report, vp }: SlideProps) {
           </T>
         ) : spend.peakDay ? (
           <T>
-            <Var>{periodLabel}</Var> at API prices. Peak day:{" "}
+            <Var>{periodLabel}</Var>. Peak day:{" "}
             <b>
               <Var>{format.dollars(spend.peakDay.usd, locale)}</Var>
             </b>{" "}
@@ -1321,7 +1321,7 @@ export function SpendSlide({ report, vp }: SlideProps) {
           </T>
         ) : (
           <T>
-            <Var>{periodLabel}</Var>, at API prices. Not what you paid.
+            <Var>{periodLabel}</Var>. Your actual costs may differ.
           </T>
         )
       }
