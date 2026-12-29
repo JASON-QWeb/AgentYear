@@ -53,10 +53,11 @@ export const slideVars = (look: SlideLook, vp: Vp) =>
     "--hg-chrome": look.dark ? "#F5F6F8" : "#111318",
     // The theme tokens the shared Button reads, so its controls take each slide's colours.
     "--background": "var(--hg-bg)",
-    "--secondary": "color-mix(in srgb,var(--hg-bg) 84%,var(--hg-chrome))",
-    "--contrast-secondary-foreground": "var(--hg-chrome)",
+    "--secondary":
+      look.id === "finale" ? "#ffffff70" : "color-mix(in srgb,var(--hg-bg) 84%,var(--hg-chrome))",
+    "--contrast-secondary-foreground": look.id === "finale" ? "var(--hg-ink)" : "var(--hg-chrome)",
     "--contrast-ring": "var(--hg-chrome)",
-    "--control-radius": "10px",
+    "--control-radius": look.id === "finale" ? "999px" : "10px",
   });
 
 function useShareCopy(report: WrappedReport, leader: Leader): ShareCardCopy {
@@ -225,7 +226,7 @@ export function WrappedStory({
 
   const layout = vp.portrait ? "port" : "land";
   const exportPng = () => exportShareCard(report, layout, frame, shareCopy);
-  const hideTransport = id === "finale" && !finaleLayout(vp).bar;
+  const finale = id === "finale" ? finaleLayout(vp) : null;
 
   return (
     <div
@@ -286,9 +287,12 @@ export function WrappedStory({
         </div>
 
         <div className="hg-chrome">
-          {hideTransport ? null : (
-            <div className="hz-transport">
-              <Button size="touch" onClick={() => (at.index === 0 ? close() : step(-1))}>
+          {finale && !finale.bar ? null : (
+            <div className="hz-transport" style={{ bottom: finale?.ctlBottom }}>
+              <Button
+                size={finale ? "lg" : "touch"}
+                onClick={() => (at.index === 0 ? close() : step(-1))}
+              >
                 <ChevronLeftIcon />
                 <T>Back</T>
               </Button>
@@ -307,9 +311,9 @@ export function WrappedStory({
                 </Button>
               )}
               {at.index === last ? (
-                <Button size="touch" onClick={toggle}>
-                  <T>Replay</T>
+                <Button size="lg" onClick={toggle}>
                   <RotateCwIcon />
+                  <T>Replay</T>
                 </Button>
               ) : (
                 <Button size="touch" onClick={() => step(1)}>

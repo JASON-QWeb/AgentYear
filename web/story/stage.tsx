@@ -348,6 +348,13 @@ export function CardStage({
       {said("save", saveLabel)}
     </Button>
   );
+  const actions = (
+    <>
+      {saveButton}
+      {copy}
+      {batchButton}
+    </>
+  );
 
   return (
     <div className="hz-stage">
@@ -390,9 +397,7 @@ export function CardStage({
             {frames}
           </div>
           <div className="hz-ctl-row hz-fade" style={{ right: edge, bottom: ctlBottom, ...d(700) }}>
-            {copy}
-            {batchButton}
-            {saveButton}
+            {actions}
           </div>
         </>
       ) : (
@@ -402,9 +407,7 @@ export function CardStage({
         >
           <div className="hz-ctl-actions">
             {close}
-            {copy}
-            {batchButton}
-            {saveButton}
+            {actions}
           </div>
           <Button size={size} aria-label={gt`Previous`} onClick={onBack}>
             <ChevronLeftIcon />
@@ -412,8 +415,8 @@ export function CardStage({
           </Button>
           {frames}
           <Button size={size} aria-label={gt`Replay`} onClick={onReplay}>
-            {iconsOnly ? null : <T>Replay</T>}
             <RotateCwIcon />
+            {iconsOnly ? null : <T>Replay</T>}
           </Button>
         </div>
       )}
