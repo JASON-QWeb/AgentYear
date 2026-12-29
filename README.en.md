@@ -3,11 +3,11 @@
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 <p align="center">
-  <strong>Your year with AI coding assistants</strong><br>
-  Share your token usage, top models, and busiest hours for the year in one card.
+  <strong>Your AI coding year in review</strong><br>
+  See your token usage, top models, and busiest hours across Claude Code, Codex, and Google Antigravity on one shareable card.
 </p>
 
-<p align="center">Generated locally · No sign-in required · Merge data across devices</p>
+<p align="center">Runs locally · No sign-in · Merge records from Mac and Windows</p>
 
 <p align="center">
   Download &nbsp;<a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-universal.dmg"><strong>macOS</strong></a> ·
@@ -23,10 +23,12 @@
   <a href="docs/images/en/machines.png"><img src="docs/images/en/machines.png" width="32%" alt="Usage on Mac and Windows compared"></a>
 </p>
 
-<p align="center"><sub>Sample data. Pick a year, click Start, then click Save on the last page to get a PNG.</sub></p>
+<p align="center"><sub>Sample data. Pick a year and click Start. On the last page, save your card or click Export all to get a ZIP with one PNG per slide.</sub></p>
 
 <details>
 <summary>Installation and first use</summary>
+
+Download the desktop app from [JASON-QWeb/AgentYear Releases](https://github.com/JASON-QWeb/AgentYear/releases/latest). No terminal commands required.
 
 - **macOS 14+** (Apple Silicon or Intel) — Open the DMG and drag the app to Applications.
 - **Windows 10 / 11 x64** — After installation, launch AgentYear from the Start menu, or run the portable version directly. Windows may show an unknown publisher warning.
@@ -49,10 +51,14 @@ AgentYear uses your system language by default. You can switch between English a
   <img src="docs/icons/kiro.svg" height="24" alt="Kiro">
 </p>
 
+AgentYear reads local records from Claude Code, Codex, DeepSeek, T3 Code, Orca, Antigravity, and Kiro.
+
+To import a Grok Build usage CSV, make sure it includes the `Date`, `Model`, `Total Tokens`, `Output Tokens`, and `Cache Read` columns.
+
 <details>
 <summary>More tools and how usage is counted</summary>
 
-- **Workspaces and editors** include PP Code, Cursor, VS Code, Cline, Roo Code, and Kilo Code. You can also import a Cursor usage CSV.
+- **Workspaces and editors** include PP Code, Grok Build, VS Code, Cline, Roo Code, and Kilo Code.
 - **Coding assistants** include OpenCode, GitHub Copilot, Qoder, CodeBuddy, ZCode, Factory Droid, OpenClaw, Pi, and more.
 - **Orca** sessions that run Codex or Claude Code locally may count toward the original assistant. For remote sessions, export the records on the computer where they ran.
 
@@ -60,20 +66,29 @@ AgentYear counts only local records it recognizes. The share card ranks models b
 
 </details>
 
+## FAQ
+
+### How do I combine token usage from Mac and Windows?
+
+1. Open AgentYear on each of your other computers and click **Export CSV**. Transfer the files to the computer where you want to create your report.
+2. Click **Import CSV** and select one or more files. Duplicate records count only once.
+3. **Export the CSV again before quitting** so you can import the combined records next time.
+
+If a computer name is missing, skip it or enter a nickname. AgentYear saves nicknames locally and includes them in future CSV exports.
+
+### Why do I see prompts but no token counts?
+
+Some local records include prompts without token counts. AgentYear only counts tokens reported in your logs. If your logs are stored elsewhere, click **Add folder** and select the folder that contains them.
+
+### Does the cost estimate match my bill?
+
+AgentYear estimates costs using API rates for each model. Subscriptions, included usage, and discounts can change what you pay. Check your provider’s invoice for the actual charge.
+
 ## Privacy and data
 
-AgentYear processes conversations on your computer. **Use the PNG for public sharing.** The card hides computer names.
+AgentYear processes conversations on your computer. **Use the share card on the last page for public posts.** It hides computer names. Review the other slides before sharing the full set.
 
 CSV files include timestamps, sources, models, usage, computer names, and anonymous IDs. They omit conversation text, titles, and project paths.
-
-<details>
-<summary>Merge records from multiple computers</summary>
-
-1. Click **Export CSV** on each of your other computers. On this computer, click **Import CSV**. You can select multiple files at once.
-2. Duplicate records count only once. If a computer name is missing, skip it or enter a nickname. AgentYear saves nicknames locally and includes them in future CSV exports.
-3. **Export the CSV again before quitting** to keep the merged records.
-
-</details>
 
 <details>
 <summary><strong>Build from source</strong></summary>
