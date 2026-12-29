@@ -261,12 +261,16 @@ func (l *ledger) writeCSV(dst io.Writer) error {
 	return w.Error()
 }
 func (l *ledger) export(path string) error {
+	return writeAtomically(path, l.writeCSV)
+}
+
+func writeAtomically(path string, write func(io.Writer) error) error {
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".agent-year-*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(tmp.Name())
-	err = l.writeCSV(tmp)
+	err = write(tmp)
 	closed := tmp.Close()
 	if err != nil {
 		return err
@@ -276,6 +280,7 @@ func (l *ledger) export(path string) error {
 	}
 	return os.Rename(tmp.Name(), path)
 }
+
 func parseRow(s string, legacy bool) (event, error) {
 	rd := csv.NewReader(strings.NewReader(s))
 	rd.FieldsPerRecord = 16

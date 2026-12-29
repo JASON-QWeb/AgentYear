@@ -824,3 +824,31 @@ table {
     transform: scale(1.09) rotate(5deg);
   }
 }
+
+.hz-root .batch-export {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  min-width: 140px;
+}
+.hz-root .batch-export:hover {
+  background: #28116f;
+}
+.hz-root .batch-export:disabled,
+.modelSlide .batch-export:disabled {
+  opacity: 0.8;
+  cursor: progress;
+}
+.hz-ctl-grid .batch-export {
+  min-width: 0;
+  height: 44px;
+  padding: 0 6px;
+}
+.modelSlide .batch-export {
+  color: var(--hg-bg, #082a20);
+  background: var(--hg-ink, #f7f3e8);
+  min-width: 144px;
+}
+.modelSlide .batch-export:hover {
+  background: var(--hg-accent, #7ef1be);
+}

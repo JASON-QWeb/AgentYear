@@ -187,6 +187,26 @@ void deliver(const char *bytes) {
                       }];
         return;
     }
+    if ([action isEqual:@"saveAll"]) {
+        NSString *images = msg.body[@"png"];
+        if (![images isKindOfClass:NSString.class] || images.length > 64000000) {
+            deliver("{\"imageExport\":\"failed\"}");
+            return;
+        }
+        NSSavePanel *panel = [NSSavePanel savePanel];
+        panel.nameFieldStringValue =
+            [NSString stringWithFormat:localized(@"你和Agent的年度回顾 %ld.zip", @"AgentYear %ld.zip"),
+                                       (long)[msg.body[@"year"] integerValue]];
+        panel.allowedContentTypes = @[ UTTypeZIP ];
+        [panel beginSheetModalForWindow:self.window
+                      completionHandler:^(NSModalResponse result) {
+                        if (result == NSModalResponseOK)
+                            saveImageZIP((char *)panel.URL.path.UTF8String, (char *)images.UTF8String);
+                        else
+                            saveImageZIP(NULL, NULL);
+                      }];
+        return;
+    }
     BOOL csv = [action isEqual:@"export"];
     NSData *png = nil;
     if (!csv) {

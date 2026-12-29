@@ -49,6 +49,11 @@ func imageExported(action *C.char) {
 	offerStar(C.GoString(action))
 }
 
+//export saveImageZIP
+func saveImageZIP(path, payload *C.char) {
+	go saveAllImages(C.GoString(path), C.GoString(payload), nil)
+}
+
 //export command
 func command(data *C.char) {
 	var req struct {

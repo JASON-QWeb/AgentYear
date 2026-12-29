@@ -1,7 +1,7 @@
 import type { WrappedReport } from "../stats/wrappedReport";
 import { plural, T, useGT, useLocale } from "gt-react";
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon, RotateCwIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { useStableCallback } from "./useStableCallback";
 import { observeResize } from "./observeResize";
@@ -43,9 +43,7 @@ import {
 } from "./stage";
 import { WRAPPED_CSS } from "./styles";
 
-const lookOf = (id: SlideId): SlideLook => (id === "finale" ? ENDING : LOOKS[id]);
-
-const slideVars = (look: SlideLook, vp: Vp) =>
+export const slideVars = (look: SlideLook, vp: Vp) =>
   cssVars({
     "--hz-m": `${look.id === "finale" && vp.portrait ? finaleLayout(vp).edge : vp.m}px`,
     "--hg-bg": look.bg,
@@ -87,6 +85,44 @@ function useShareCopy(report: WrappedReport, leader: Leader): ShareCardCopy {
   };
 }
 
+const storySlides = {
+  start: StartSlide,
+  families: FamiliesSlide,
+  mainModel: MainModelSlide,
+  spend: SpendSlide,
+  launches: LaunchesSlide,
+  handoffs: HandoffsSlide,
+  hours: HoursSlide,
+  promptsPerDay: PromptsPerDaySlide,
+  agents: AgentsSlide,
+  away: AwaySlide,
+  longestThread: LongestThreadSlide,
+  workday: WorkdaySlide,
+  title: TitleSlide,
+};
+
+export function StorySlide({
+  id,
+  report,
+  vp,
+  threadTitles,
+}: {
+  readonly id: Exclude<SlideId, "finale">;
+  readonly report: WrappedReport;
+  readonly vp: Vp;
+  readonly threadTitles?: Readonly<Record<string, string>> | undefined;
+}) {
+  const Slide = storySlides[id];
+  return (
+    <Slide
+      report={report}
+      vp={vp}
+      look={LOOKS[id]}
+      threadTitle={(threadId) => threadTitles?.[threadId]}
+    />
+  );
+}
+
 export function WrappedStory({
   report,
   leader,
@@ -94,6 +130,7 @@ export function WrappedStory({
   threadTitles,
   shareImage,
   saveImage,
+  batchButton,
   onToneChange,
   onClose,
 }: {
@@ -104,6 +141,7 @@ export function WrappedStory({
   readonly threadTitles?: Readonly<Record<string, string>> | undefined;
   readonly shareImage?: ShareCardImage | undefined;
   readonly saveImage?: ShareCardImage | undefined;
+  readonly batchButton?: (card: () => Promise<Blob>) => ReactNode;
   /** Tells an app around the page whether its status bar needs light text. */
   readonly onToneChange?: ((dark: boolean) => void) | undefined;
   readonly onClose: () => void;
@@ -127,7 +165,7 @@ export function WrappedStory({
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
   const id = slides[at.index]!;
-  const look = lookOf(id);
+  const look = id === "finale" ? ENDING : LOOKS[id];
 
   const goTo = useStableCallback((next: number) => {
     const index = clamp(0, next, last);
@@ -184,59 +222,9 @@ export function WrappedStory({
 
   const tellTone = useStableCallback((dark: boolean) => onToneChange?.(dark));
   useEffect(() => tellTone(look.dark), [look.dark, tellTone]);
-  const threadTitle = (threadId: string) => threadTitles?.[threadId];
-  const props = { report, vp, look, threadTitle };
 
-  const slide = () => {
-    switch (id) {
-      case "start":
-        return <StartSlide {...props} />;
-      case "families":
-        return <FamiliesSlide {...props} />;
-      case "mainModel":
-        return <MainModelSlide {...props} />;
-      case "spend":
-        return <SpendSlide {...props} />;
-      case "launches":
-        return <LaunchesSlide {...props} />;
-      case "handoffs":
-        return <HandoffsSlide {...props} />;
-      case "hours":
-        return <HoursSlide {...props} />;
-      case "promptsPerDay":
-        return <PromptsPerDaySlide {...props} />;
-      case "agents":
-        return <AgentsSlide {...props} />;
-      case "away":
-        return <AwaySlide {...props} />;
-      case "longestThread":
-        return <LongestThreadSlide {...props} />;
-      case "workday":
-        return <WorkdaySlide {...props} />;
-      case "title":
-        return <TitleSlide {...props} />;
-      case "finale": {
-        const layout = vp.portrait ? "port" : "land";
-        return (
-          <CardStage
-            year={report.year}
-            vp={vp}
-            scene={buildShareCard(report, layout, frame, shareCopy)}
-            caption={gt`See you next year.`}
-            frame={frame}
-            setFrame={setFrame}
-            exportPng={() => exportShareCard(report, layout, frame, shareCopy)}
-            shareImage={shareImage}
-            saveImage={saveImage}
-            onBack={() => step(-1)}
-            onReplay={toggle}
-            onClose={close}
-          />
-        );
-      }
-    }
-  };
-
+  const layout = vp.portrait ? "port" : "land";
+  const exportPng = () => exportShareCard(report, layout, frame, shareCopy);
   const hideTransport = id === "finale" && !finaleLayout(vp).bar;
 
   return (
@@ -276,7 +264,25 @@ export function WrappedStory({
         }}
       >
         <div key={at.run} className="hz-beat">
-          {slide()}
+          {id === "finale" ? (
+            <CardStage
+              year={report.year}
+              vp={vp}
+              scene={buildShareCard(report, layout, frame, shareCopy)}
+              caption={gt`See you next year.`}
+              frame={frame}
+              setFrame={setFrame}
+              exportPng={exportPng}
+              batchButton={batchButton?.(exportPng)}
+              shareImage={shareImage}
+              saveImage={saveImage}
+              onBack={() => step(-1)}
+              onReplay={toggle}
+              onClose={close}
+            />
+          ) : (
+            <StorySlide id={id} report={report} vp={vp} threadTitles={threadTitles} />
+          )}
         </div>
 
         <div className="hg-chrome">

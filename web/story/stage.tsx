@@ -71,7 +71,7 @@ const captionSize = ({ w, h, portrait }: Vp) =>
 export function finaleLayout(v: Vp) {
   const { w, h, m, portrait } = v;
   const insets = readMobileInsets();
-  const bar = !portrait && w >= 820;
+  const bar = !portrait && w >= 960;
   const gap = Math.round(clamp(10, h * 0.018, 18));
   const controlsBottom = transportBottom(h);
   const top = Math.round(
@@ -88,7 +88,7 @@ export function finaleLayout(v: Vp) {
   const cy = Math.round(top + (h - top - bottom - ch) / 2);
   const edge = portrait
     ? cx + (cw * card.pad) / card.width
-    : Math.round(Math.max(side, Math.min(cx, w / 2 - 420)));
+    : Math.round(Math.max(side, Math.min(cx, w / 2 - 460)));
   return { bar, cw, ch, cx, cy, edge, ctlBottom: Math.round(controlsBottom + (TBTN - CTL_H) / 2) };
 }
 
@@ -197,6 +197,7 @@ export function CardStage({
   frame,
   setFrame,
   exportPng,
+  batchButton,
   shareImage,
   saveImage,
   onBack,
@@ -211,6 +212,7 @@ export function CardStage({
   readonly frame: CardFrame;
   readonly setFrame: (next: CardFrame) => void;
   readonly exportPng: () => Promise<Blob>;
+  readonly batchButton?: ReactNode;
   /** Replaces the download inside a phone app. */
   readonly shareImage?: ShareCardImage | undefined;
   /** Replaces copying where the app can save the card itself. */
@@ -275,7 +277,8 @@ export function CardStage({
       return true;
     });
 
-  const gridEdge = portrait ? Math.min(edge, (w - MIN_GRID_WIDTH) / 2) : cx;
+  const gridWidth = batchButton ? Math.min(560, w - 32) : MIN_GRID_WIDTH;
+  const gridEdge = Math.min(portrait ? edge : cx, (w - gridWidth) / 2);
   const saveLabel = shareImage
     ? gt`Share`
     : bar
@@ -388,6 +391,7 @@ export function CardStage({
           </div>
           <div className="hz-ctl-row hz-fade" style={{ right: edge, bottom: ctlBottom, ...d(700) }}>
             {copy}
+            {batchButton}
             {saveButton}
           </div>
         </>
@@ -399,6 +403,7 @@ export function CardStage({
           <div className="hz-ctl-actions">
             {close}
             {copy}
+            {batchButton}
             {saveButton}
           </div>
           <Button size={size} aria-label={gt`Previous`} onClick={onBack}>
