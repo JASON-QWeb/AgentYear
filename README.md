@@ -16,7 +16,7 @@
 [![年度分享卡示例，展示模型用量、最忙时段、提示词数和活跃天数](docs/images/share.png)](docs/images/share.png)
 
 <p align="center">
-  <a href="docs/images/home.png"><img src="docs/images/home.png" width="32%" alt="首页选择年份和语言"></a>
+  <a href="docs/images/spend.png"><img src="docs/images/spend.png" width="32%" alt="按 API 价格估算的各模型费用（美元）"></a>
   <a href="docs/images/models.png"><img src="docs/images/models.png" width="32%" alt="各模型的 Token 用量"></a>
   <a href="docs/images/machines.png"><img src="docs/images/machines.png" width="32%" alt="Mac 和 Windows 的用量对比"></a>
 </p>
