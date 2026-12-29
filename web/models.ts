@@ -37,8 +37,8 @@ const prefixes: Record<string, IconName> = {
   glm: "chatglm",
   grok: "grok",
   minimax: "minimax",
-  cursor: "cursor",
-  composer: "cursor",
+  cursor: "grok",
+  composer: "grok",
   kiro: "kiro",
   opencode: "opencode",
   muse: "muse",
@@ -68,7 +68,6 @@ const families: Partial<Record<IconName, WrappedFamily>> = {
   openai: "codex",
   codex: "codex",
   gemini: "gemini",
-  cursor: "cursor",
   grok: "grok",
   opencode: "opencode",
   kiro: "kiro",
@@ -82,6 +81,7 @@ const families: Partial<Record<IconName, WrappedFamily>> = {
   minimax: "minimax",
 };
 export function familyOf(id: string): WrappedFamily {
+  if (/^(cursor|composer)([._-]|$)/.test(id)) return "cursor";
   const key = modelIcon(id);
   return key ? (families[key] ?? "other") : "other";
 }
@@ -93,6 +93,7 @@ export function label(id: string) {
     deepseek: "DeepSeek",
     opencode: "OpenCode",
     minimax: "MiniMax",
+    cursor: "Grok Build",
   };
   return id
     .split("-")

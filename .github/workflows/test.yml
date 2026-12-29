@@ -33,6 +33,17 @@ jobs:
           windres --version
       - run: npm run build:windows
       - run: go test -tags "desktop,production,wv2runtime.browser,sqlite_omit_load_extension" ./...
+      - name: Test the npm installer against the published Windows release
+        if: github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          node packaging/npm/install.mjs
+          if ($LASTEXITCODE -ne 0) { throw "AgentYear installation failed" }
+          node packaging/npm/install.mjs
+          if ($LASTEXITCODE -ne 0) { throw "Repeat installation failed" }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'AgentYear.lnk'))) {
+            throw "Start menu shortcut is missing"
+          }
       - name: Check installer and WebView2 startup
         shell: pwsh
         run: ./scripts/check-windows.ps1

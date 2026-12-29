@@ -250,7 +250,7 @@ func (l *ledger) cursor(path string) {
 			x := gjson.Parse(raw)
 			t := millis(value(x, "createdAt", "timestamp", "timingInfo.clientStartTime", "timingInfo.clientRpcSendTime"))
 			if t == 0 {
-				l.warn("Cursor 消息缺少时间")
+				l.warn("Grok Build 消息缺少时间")
 				return
 			}
 			s.name = model(value(x, "modelInfo.modelName", "model", "modelName"))

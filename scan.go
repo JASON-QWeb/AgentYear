@@ -72,6 +72,10 @@ func (s *scan) walk(root, source string) {
 		if src == "" {
 			normalized := filepath.ToSlash(path)
 			switch {
+			case strings.Contains(normalized, "/agent-host/sessions/"), strings.Contains(normalized, "/agent-host/projects/"):
+				src = "grok_host"
+			case strings.Contains(normalized, "/.grok/sessions/"), n == "prompt_history.jsonl" && strings.Contains(normalized, "/sessions/"):
+				src = "grok"
 			case n == "db.sqlite" && strings.Contains(normalized, "/cli/db/"):
 				src = "zcode"
 			case strings.Contains(normalized, "/codex-accounts/") || strings.Contains(normalized, "/codex-runtime-home/"):
@@ -120,6 +124,18 @@ func (s *scan) walk(root, source string) {
 			}
 		}
 		switch src {
+		case "grok_host":
+			parent := filepath.Dir(path)
+			switch filepath.Base(filepath.Dir(parent)) {
+			case "sessions":
+				if n == "usage.json" {
+					s.add(path, "grok_usage")
+				}
+			case "agent-transcripts":
+				if n == filepath.Base(parent)+".jsonl" {
+					s.add(path, "grok_prompts")
+				}
+			}
 		case "droid", "codebuddy", "qoder", "openclaw", "orca_claude":
 			if strings.HasSuffix(n, ".jsonl") {
 				s.add(path, src)
@@ -184,18 +200,25 @@ func discover(home string) *scan {
 		{".factory/sessions", "droid"}, {".factory/projects", "droid"},
 		{".local/share/muse/sessions", "muse"},
 		{".codex/sessions", "codex"}, {".codex/archived_sessions", "codex"}, {".claude/projects", "claude"},
-		{".copilot/session-state", "copilot"}, {".pi/agent/sessions", "pi"}, {".muse/sessions", "muse"}, {".grok/sessions", "grok"},
+		{".copilot/session-state", "copilot"}, {".pi/agent/sessions", "pi"}, {".muse/sessions", "muse"},
 		{".gemini/antigravity/conversations", "agy"}, {".gemini/antigravity-cli/conversations", "agy"}, {".gemini/antigravity-ide/conversations", "agy"}, {".gemini/antigravity-backup/conversations", "agy"}, {".config/antigravity/conversations", "agy"},
 		{".dsh/sessions", "deepseek"}, {".deepseek/sessions", "deepseek"}, {".deepseek/history", "deepseek"}, {".deepseek/chat_sessions", "deepseek"},
 		{".local/share/opencode/storage/message", "opencode"}, {".continue/sessions", "continue"}, {".kiro/sessions", "kiro"}, {".fx/sessions", "fx"}, {".kimi/sessions", "kimi"}, {".qwen/sessions", "qwen"},
 	} {
 		s.walk(dir(spec.path), spec.source)
 	}
-	for _, v := range []struct{ env, sub, source string }{{"QODER_CONFIG_DIR", "projects", "qoder"}, {"QODERCN_CONFIG_DIR", "projects", "qoder"}, {"CODEBUDDY_CONFIG_DIR", "projects", "codebuddy"}, {"CODEX_HOME", "archived_sessions", "codex"}, {"CODEX_HOME", "sessions", "codex"}, {"CODEX_HOME", "archived_sessions", "codex"}, {"CLAUDE_CONFIG_DIR", "projects", "claude"}, {"DSH_HOME", "sessions", "deepseek"}, {"COPILOT_HOME", "session-state", "copilot"}, {"GROK_HOME", "sessions", "grok"}, {"PI_CODING_AGENT_DIR", "sessions", "pi"}, {"MUSE_HOME", "sessions", "muse"}, {"ANTIGRAVITY_DATA_DIR", "conversations", "agy"}} {
+	for _, v := range []struct{ env, sub, source string }{{"QODER_CONFIG_DIR", "projects", "qoder"}, {"QODERCN_CONFIG_DIR", "projects", "qoder"}, {"CODEBUDDY_CONFIG_DIR", "projects", "codebuddy"}, {"CODEX_HOME", "archived_sessions", "codex"}, {"CODEX_HOME", "sessions", "codex"}, {"CODEX_HOME", "archived_sessions", "codex"}, {"CLAUDE_CONFIG_DIR", "projects", "claude"}, {"DSH_HOME", "sessions", "deepseek"}, {"COPILOT_HOME", "session-state", "copilot"}, {"PI_CODING_AGENT_DIR", "sessions", "pi"}, {"MUSE_HOME", "sessions", "muse"}, {"ANTIGRAVITY_DATA_DIR", "conversations", "agy"}} {
 		for _, p := range strings.Split(os.Getenv(v.env), ",") {
 			if filepath.IsAbs(p) {
 				s.walk(filepath.Join(p, v.sub), v.source)
 			}
+		}
+	}
+	for _, root := range append([]string{dir(".grok")}, strings.Split(os.Getenv("GROK_HOME"), ",")...) {
+		if filepath.IsAbs(root) {
+			s.walk(filepath.Join(root, "sessions"), "grok")
+			s.walk(filepath.Join(root, "agent-host", "sessions"), "grok_host")
+			s.walk(filepath.Join(root, "agent-host", "projects"), "grok_host")
 		}
 	}
 	s.add(dir(".zcode/cli/db/db.sqlite"), "zcode")
@@ -297,11 +320,19 @@ func (l *ledger) read(in input) {
 	}()
 	l.files++
 	p, src := in.path, in.source
+	if src == "grok" && filepath.Base(p) == "prompt_history.jsonl" {
+		l.grokHistory(p)
+		return
+	}
 	if filepath.Base(p) == "history.jsonl" && (src == "claude" || src == "codex") {
 		l.history(p, src)
 		return
 	}
 	switch src {
+	case "grok_usage":
+		l.grokUsage(p)
+	case "grok_prompts":
+		l.grokTranscript(p)
 	case "desktop", "t3":
 		l.appDB(p, src)
 	case "agy":

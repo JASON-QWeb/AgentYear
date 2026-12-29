@@ -23,8 +23,12 @@ func prices(home string) map[string]price {
 		}
 		gjson.GetBytes(b, "document").ForEach(func(k, v jsonValue) bool {
 			key := k.Str
-			if strings.Contains(key, "/") && !strings.HasPrefix(key, "gemini/") && !strings.HasPrefix(key, "deepseek/") && !strings.HasPrefix(key, "anthropic/") && !strings.HasPrefix(key, "openai/") {
-				return true
+			if provider, _, ok := strings.Cut(key, "/"); ok {
+				switch provider {
+				case "gemini", "deepseek", "anthropic", "openai", "xai":
+				default:
+					return true
+				}
 			}
 			name := model(key)
 			if name == "" {

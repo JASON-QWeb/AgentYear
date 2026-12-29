@@ -1,0 +1,30 @@
+{
+  "name": "@jasonqweb/agentyear",
+  "version": "0.1.2",
+  "description": "Install AgentYear for macOS or Windows. Review your year with AI coding assistants locally.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JASON-QWeb/AgentYear.git",
+    "directory": "packaging/npm"
+  },
+  "homepage": "https://github.com/JASON-QWeb/AgentYear",
+  "bin": {
+    "agentyear": "install.mjs"
+  },
+  "files": [
+    "install.mjs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "agentyear": {
+    "version": "0.1.2",
+    "dmg": "b67e42ab59a352a67361007d70a39ccebbce693b989bc8476c8490d2cb56f75a",
+    "setup": "2bc2be0826643183129ac110d5c90765b860c5ba2e1080a86e9deaee2e5cfb75",
+    "exe": "6a15ce4064d95827973ebc3684647748777dfc95bf8ba72d99ac502778c98b4f"
+  }
+}

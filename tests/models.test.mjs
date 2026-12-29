@@ -1,10 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { leader, ranking, modelIcon } from "../web/models.ts";
+import { familyOf, label, leader, ranking, modelIcon } from "../web/models.ts";
 
 function usage(Input, Output, Prompts) {
   return { Input, Output, Prompts };
 }
+
+test("Grok Build uses the Grok icon and keeps model families distinct", () => {
+  assert.equal(modelIcon("grok-4.6"), "grok");
+  assert.equal(modelIcon("composer-2"), "grok");
+  assert.equal(label("cursor-auto"), "Grok Build Auto");
+  assert.notEqual(familyOf("composer-2"), familyOf("grok-4.6"));
+});
 
 test("the named model with the most input + output tokens owns the card", () => {
   const totals = {

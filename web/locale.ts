@@ -28,9 +28,9 @@ const messages: Record<string, string> = {
   旧版会话库: "Older session database",
   会话记录异常: "Invalid session record",
   会话数据表无法读取: "Could not read the session table",
-  "Cursor 消息缺少时间": "Cursor message missing a timestamp",
-  "Cursor CSV 无效行": "Invalid Cursor CSV row",
-  "Cursor CSV 用量或时间异常": "Invalid Cursor usage or timestamp",
+  "Grok Build 消息缺少时间": "Grok Build message missing a timestamp",
+  "Grok Build CSV 无效行": "Invalid Grok Build CSV row",
+  "Grok Build CSV 用量或时间异常": "Invalid Grok Build usage or timestamp",
   "请检查电脑名称后再保存。": "Check the computer names and try again.",
   "电脑名称未能保存，请检查写入权限后重试。":
     "Could not save names. Check write permissions and try again.",
@@ -68,7 +68,7 @@ const messages: Record<string, string> = {
   "部分会话无法整理，请重新扫描或导入 CSV。":
     "Some sessions could not be processed. Rescan or import a CSV.",
   本地工作台: "Local workspace",
-  "Cursor 用量表": "Cursor usage CSV",
+  "Grok Build 用量表": "Grok Build usage CSV",
   "VS Code 对话": "VS Code Chat",
 };
 export function translateMessage(text: string) {

@@ -106,6 +106,14 @@ func (l *ledger) put(e event) {
 		return
 	}
 	if old, ok := l.rows[e.ID]; ok {
+		if e.Source == "grok" && e.Kind == "usage" {
+			if e.Thread == e.Session {
+				e.Thread = old.Thread
+			} else if old.Thread == old.Session {
+				old.Thread = e.Thread
+				l.rows[e.ID] = old
+			}
+		}
 		// Enrich a duplicate independently of which copy has better token coverage.
 		if old.Device == "" && e.Device != "" {
 			old.Device, old.Machine = e.Device, e.Machine
@@ -155,8 +163,11 @@ func (l *ledger) visible() []event {
 	type coverage struct {
 		app, native                   int64
 		prompts, turns, nativePrompts bool
+		grokTurns                     bool
+		grokPrompt                    int
 	}
 	bySession := map[string]*coverage{}
+	grokUsage := map[string]string{}
 	rows := l.sorted()
 	type bucket struct{ day, model string }
 	type amounts struct{ local, exported int64 }
@@ -177,6 +188,12 @@ func (l *ledger) visible() []event {
 			group = &coverage{}
 			bySession[r.Session] = group
 		}
+		if r.Source == "grok" && r.Kind == "usage" && !r.grokSummary() {
+			group.grokTurns = true
+			if r.Thread != r.Session && r.total() > l.rows[grokUsage[r.Thread]].total() {
+				grokUsage[r.Thread] = r.ID
+			}
+		}
 		if r.hosted() {
 			group.app += r.total()
 			group.prompts = group.prompts || r.Kind == "prompt" || r.Kind == "managed"
@@ -194,8 +211,7 @@ func (l *ledger) visible() []event {
 		case "managed":
 			continue
 		case "usage":
-			// Cursor's account CSV has no bubble IDs. Keep the larger model/day
-			// total when the same usage is also present in desktop history.
+			// The account CSV has no bubble IDs. Keep the larger model/day total.
 			if r.Source == "cursor" || r.Source == "cursor_csv" {
 				a := cursor[key(r)]
 				if (r.Source == "cursor_csv") != (a.exported >= a.local) {
@@ -204,6 +220,19 @@ func (l *ledger) visible() []event {
 			}
 			if r.hosted() != (group.app > group.native) {
 				continue
+			}
+			if r.Source == "grok" {
+				if group.grokTurns && r.grokSummary() {
+					continue
+				}
+				// Grok writes prompts and model usage to separate files.
+				if group.grokPrompt > 0 {
+					out[group.grokPrompt-1].Model = r.Model
+					group.grokPrompt = 0
+				}
+				if r.Thread != r.Session && r.ID != grokUsage[r.Thread] {
+					continue
+				}
 			}
 		case "turn":
 			if !r.hosted() && group.turns {
@@ -223,6 +252,9 @@ func (l *ledger) visible() []event {
 			last[r.Thread] = r.At
 			if r.At-previous < 2000 {
 				continue
+			}
+			if r.Source == "grok" && r.Model == "" {
+				group.grokPrompt = len(out) + 1
 			}
 		}
 		out = append(out, r)
@@ -337,7 +369,7 @@ func (l *ledger) readCSV(src io.Reader) error {
 		if columns := cursorHeader(head); columns != nil {
 			return l.cursorCSV(r, columns)
 		}
-		return fmt.Errorf("不是可识别的年度回顾或 Cursor CSV")
+		return fmt.Errorf("不是可识别的年度回顾或 Grok Build CSV")
 	}
 	for count := 0; count < limit; count++ {
 		line, err := r.ReadSlice('\n')

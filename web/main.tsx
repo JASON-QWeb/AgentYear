@@ -86,14 +86,14 @@ const names: Record<string, string> = {
   deepseek: "DeepSeek",
   opencode: "OpenCode",
   copilot: "GitHub Copilot",
-  cursor: "Cursor",
-  cursor_csv: "Cursor 用量表",
+  cursor: "Grok Build",
+  cursor_csv: "Grok Build 用量表",
   vscode: "VS Code 对话",
   cline: "Cline",
   roo: "Roo Code",
   kilo: "Kilo Code",
   pi: "Pi",
-  grok: "Grok",
+  grok: "Grok Build CLI",
   muse: "Muse Code",
   kiro: "Kiro",
   fx: "fx",
@@ -494,8 +494,8 @@ function Details({
           </p>
           <p>
             {tr(
-              "仅读取可识别的本地记录。没有用量时只计提示词。可添加自定义日志或 DeepSeek 对话所在目录，也可导入 Cursor 用量 CSV。",
-              "Only recognizable local history is counted. Missing usage counts toward prompts only. Add a custom log folder or a DeepSeek export folder, or import a Cursor usage CSV.",
+              "仅读取可识别的本地记录。没有用量时只计提示词。可添加自定义日志或 DeepSeek 对话所在目录，也可导入 Grok Build 用量 CSV。",
+              "Only recognizable local history is counted. Missing usage counts toward prompts only. Add a custom log folder or a DeepSeek export folder, or import a Grok Build usage CSV.",
             )}
           </p>
         </div>

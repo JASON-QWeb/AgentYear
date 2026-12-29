@@ -1,21 +1,16 @@
-<h1 align="center">AgentYear</h1>
+<h1 align="center">AgentYear · Your AI coding year in review</h1>
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 
 <p align="center">
-  <strong>Your AI coding year in review</strong><br>
-  See your token usage, top models, and busiest hours across Claude Code, Codex, and Google Antigravity on one shareable card.
+  Turn a year of token usage in Claude Code, Codex, and Google Antigravity into one shareable card.
 </p>
 
-<p align="center">Runs locally · No sign-in · Merge records from Mac and Windows</p>
+<p align="center">Runs locally · No sign-in · Combine records from Mac and Windows</p>
 
-<p align="center">
-  Download &nbsp;<a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-universal.dmg"><strong>macOS</strong></a> ·
-  <a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-windows-x64-setup.exe"><strong>Windows installer</strong></a> ·
-  <a href="https://github.com/JASON-QWeb/AgentYear/releases/download/v0.1.1/AgentYear-0.1.1-windows-x64.exe" title="Portable edition for Windows x64">Portable</a>
-</p>
+<p align="center"><a href="https://github.com/JASON-QWeb/AgentYear/releases/latest"><strong>Download</strong></a> · <a href="#terminal-install"><strong>Terminal install</strong></a></p>
 
-[![Sample year-in-review card showing model usage, busiest hour, prompt count, and active days](docs/images/en/share.png)](docs/images/en/share.png)
+[![AgentYear sample card showing the model with the most tokens, busiest hour, prompt count, and active days](docs/images/en/share.png)](docs/images/en/share.png)
 
 <p align="center">
   <a href="docs/images/en/spend.png"><img src="docs/images/en/spend.png" width="32%" alt="Estimated cost per model in US dollars at API rates"></a>
@@ -23,21 +18,17 @@
   <a href="docs/images/en/machines.png"><img src="docs/images/en/machines.png" width="32%" alt="Usage on Mac and Windows compared"></a>
 </p>
 
-<p align="center"><sub>Sample data. Pick a year and click Start. On the last page, save your card or click Export all to get a ZIP with one PNG per slide.</sub></p>
+<p align="center"><sub>Sample data. Pick a year and click Start. Save the final card as a PNG or export all pages as a ZIP.</sub></p>
 
-<details>
-<summary>Installation and first use</summary>
+## Terminal install
 
-Download the desktop app from [JASON-QWeb/AgentYear Releases](https://github.com/JASON-QWeb/AgentYear/releases/latest). No terminal commands required.
+```sh
+npx @jasonqweb/agentyear
+```
 
-- **macOS 14+** (Apple Silicon or Intel) — Open the DMG and drag the app to Applications.
-- **Windows 10 / 11 x64** — After installation, launch AgentYear from the Start menu, or run the portable version directly. Windows may show an unknown publisher warning.
-
-AgentYear uses your system language by default. You can switch between English and Chinese on the home screen. If AgentYear finds no records, click **Add folder** and select your log folder.
-
-[Release notes and checksums](https://github.com/JASON-QWeb/AgentYear/releases/tag/v0.1.1)
-
-</details>
+```sh
+brew install --cask jason-qweb/tap/agentyear
+```
 
 ## Supported tools
 
@@ -51,14 +42,12 @@ AgentYear uses your system language by default. You can switch between English a
   <img src="docs/icons/kiro.svg" height="24" alt="Kiro">
 </p>
 
-AgentYear reads local records from Claude Code, Codex, DeepSeek, T3 Code, Orca, Antigravity, and Kiro.
-
-To import a Grok Build usage CSV, make sure it includes the `Date`, `Model`, `Total Tokens`, `Output Tokens`, and `Cache Read` columns.
+AgentYear reads local records from Claude Code, Codex, DeepSeek, T3 Code, Orca, Google Antigravity, Kiro, and Grok Build.
 
 <details>
 <summary>More tools and how usage is counted</summary>
 
-- **Workspaces and editors** include PP Code, Grok Build, VS Code, Cline, Roo Code, and Kilo Code.
+- **Workspaces and editors** include PP Code, VS Code, Cline, Roo Code, and Kilo Code.
 - **Coding assistants** include OpenCode, GitHub Copilot, Qoder, CodeBuddy, ZCode, Factory Droid, OpenClaw, Pi, and more.
 - **Orca** sessions that run Codex or Claude Code locally may count toward the original assistant. For remote sessions, export the records on the computer where they ran.
 
@@ -78,7 +67,7 @@ If a computer name is missing, skip it or enter a nickname. AgentYear saves nick
 
 ### Why do I see prompts but no token counts?
 
-Some local records include prompts without token counts. AgentYear only counts tokens reported in your logs. If your logs are stored elsewhere, click **Add folder** and select the folder that contains them.
+Some logs only record prompts. AgentYear counts tokens only when the logs provide them. If your logs are elsewhere, click **Add folder**.
 
 ### Does the cost estimate match my bill?
 

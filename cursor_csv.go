@@ -37,7 +37,7 @@ func (l *ledger) cursorCSV(r *bufio.Reader, f map[string]int) error {
 		}
 		fields, problem := csv.NewReader(strings.NewReader(string(line))).Read()
 		if problem != nil {
-			l.warn("Cursor CSV 无效行")
+			l.warn("Grok Build CSV 无效行")
 			continue
 		}
 		value := func(key string) string {
@@ -61,7 +61,7 @@ func (l *ledger) cursorCSV(r *bufio.Reader, f map[string]int) error {
 		name := model(value("model"))
 		total, o, c, w := parse("total tokens"), parse("output tokens"), parse("cache read"), parse("input (w/ cache write)")
 		if total <= 0 || o < 0 || c < 0 || w < 0 || o+c > total || at <= 0 {
-			l.warn("Cursor CSV 用量或时间异常")
+			l.warn("Grok Build CSV 用量或时间异常")
 			continue
 		}
 		if w+c+o > total {
@@ -72,5 +72,5 @@ func (l *ledger) cursorCSV(r *bufio.Reader, f map[string]int) error {
 		key := hash(base, num(seen[base]))
 		l.put(event{ID: key, Machine: hash("legacy"), Session: key, Thread: key, Source: "cursor_csv", Kind: "usage", Model: name, At: at, Input: total - o, Output: o, Cached: c, Write: w})
 	}
-	return errors.New("Cursor CSV 超过读取上限")
+	return errors.New("Grok Build CSV 超过读取上限")
 }

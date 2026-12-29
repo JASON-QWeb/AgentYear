@@ -23,7 +23,7 @@ const FAMILY: Record<WrappedFamily, Family> = {
   gemini: family("Gemini", "gemini", "#6EA0FF", "#2F5BFF"),
   deepseek: family("DeepSeek", "deepseek", "#8FB5FF", "#325AF6"),
   grok: family("Grok", "grok", "#DFEEFD", "#263649"),
-  cursor: family("Cursor", "cursor", "#5CD6C0", "#0F766E"),
+  cursor: family("Grok Build", "grok", "#5CD6C0", "#0F766E"),
   opencode: family("OpenCode", "opencode", "#F2C14E", "#8A5A00"),
   kiro: family("Kiro", "kiro", "#B48CFF", "#7C3AED"),
   muse: family("Muse", "muse", "#FF8DB8", "#BE185D"),

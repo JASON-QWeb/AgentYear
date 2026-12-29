@@ -8,7 +8,7 @@ export MACOSX_DEPLOYMENT_TARGET = 14.0
 export CGO_ENABLED = 1
 export CGO_CFLAGS = -O2 -fobjc-arc -mmacosx-version-min=14.0
 SIGN_ID ?= -
-.PHONY: all app assets test dmg windows
+.PHONY: all app assets test dmg windows notarized
 all: dmg
 
 windows:
@@ -51,3 +51,9 @@ dmg: app
 	swift scripts/DiskIcon.swift $(RES)/Annual.icns $(DMG)
 	codesign --force --sign "$(SIGN_ID)" $(DMG)
 	hdiutil verify -quiet $(DMG)
+
+# Keep local ad-hoc builds separate from the versioned, public release.
+notarized:
+	@test -n "$(SIGN_ID)" && test "$(SIGN_ID)" != "-" || { echo 'Set SIGN_ID to a Developer ID Application identity'; exit 1; }
+	@test -n "$(NOTARY_PROFILE)" || { echo 'Set NOTARY_PROFILE to a notarytool keychain profile'; exit 1; }
+	bash scripts/notarize.sh "$(VERSION)" "$(SIGN_ID)" "$(NOTARY_PROFILE)"

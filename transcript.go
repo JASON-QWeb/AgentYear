@@ -456,18 +456,8 @@ func (l *ledger) transcript(path, source string) {
 				if a := x.Get("params._meta.agentTimestampMs").Int(); a > 0 {
 					t = a
 				}
-				if u.Get("modelUsage").IsObject() {
-					u.Get("modelUsage").ForEach(func(k, v jsonValue) bool {
-						s.name = model(k.Str)
-						i, o, c, w := counters(v)
-						s.usage(k.Str+num(t), t, i, o, c, w)
-						return true
-					})
-				} else {
-					s.name = "grok"
-					i, o, c, w := counters(u)
-					s.usage(id, t, i, o, c, w)
-				}
+				turn := value(x, "params.update.prompt_id", "params.update.turnId", "params._meta.promptId")
+				s.grokTurn(u, turn, id, t)
 			}
 		default:
 			s.message(x, id, t)

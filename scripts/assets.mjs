@@ -13,7 +13,6 @@ const names = [
   "opencode",
   "muse",
   "pi",
-  "cursor",
   "grok",
   "qwen",
   "minimax",

@@ -72,7 +72,7 @@ func savePath(name, ext string, filters []runtime.FileFilter) (string, error) {
 // Paths always come from the system picker, never from JavaScript.
 func (d *Desktop) Command(action string, year int, png string, names map[string]string) error {
 	ctx := windowContext
-	csv := []runtime.FileFilter{{DisplayName: d.text("年度回顾或 Cursor 用量 (*.csv)", "AgentYear or Cursor usage (*.csv)"), Pattern: "*.csv"}}
+	csv := []runtime.FileFilter{{DisplayName: d.text("年度回顾或 Grok Build 用量 (*.csv)", "AgentYear or Grok Build usage (*.csv)"), Pattern: "*.csv"}}
 	switch action {
 	case "openRepository":
 		runtime.BrowserOpenURL(ctx, "https://github.com/JASON-QWeb/AgentYear")
