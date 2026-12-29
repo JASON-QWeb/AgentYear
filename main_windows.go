@@ -56,6 +56,19 @@ func (d *Desktop) text(zh, en string) string {
 	return zh
 }
 
+func savePath(name, ext string, filters []runtime.FileFilter) (string, error) {
+	dest, err := runtime.SaveFileDialog(windowContext, runtime.SaveDialogOptions{DefaultFilename: name, Filters: filters})
+	if err != nil || dest == "" || strings.EqualFold(filepath.Ext(dest), ext) {
+		return dest, err
+	}
+	// Never silently overwrite a different file than the one the picker confirmed.
+	dest += ext
+	if _, err := os.Lstat(dest); !os.IsNotExist(err) {
+		return "", fmt.Errorf("目标文件已存在，请选择其他文件名")
+	}
+	return dest, nil
+}
+
 // Paths always come from the system picker, never from JavaScript.
 func (d *Desktop) Command(action string, year int, png string, names map[string]string) error {
 	ctx := windowContext
@@ -83,6 +96,10 @@ func (d *Desktop) Command(action string, year int, png string, names map[string]
 		if dir != "" {
 			dispatch("import", []string{dir})
 		}
+	case "saveAll":
+		name := fmt.Sprintf(d.text("你和Agent的年度回顾 %d.zip", "AgentYear %d.zip"), year)
+		dest, err := savePath(name, ".zip", []runtime.FileFilter{{DisplayName: d.text("ZIP 压缩包 (*.zip)", "ZIP archive (*.zip)"), Pattern: "*.zip"}})
+		saveAllImages(dest, png, err)
 	case "export", "save":
 		ext, name, filters := ".csv", d.text("你和Agent的年度回顾 · 全部年份.csv", "AgentYear - All years.csv"), csv
 		var data []byte
@@ -97,16 +114,9 @@ func (d *Desktop) Command(action string, year int, png string, names map[string]
 			data = decoded
 			name, ext, filters = fmt.Sprintf(d.text("你和Agent的年度回顾 %d.png", "AgentYear %d.png"), year), ".png", []runtime.FileFilter{{DisplayName: d.text("PNG 图片 (*.png)", "PNG image (*.png)"), Pattern: "*.png"}}
 		}
-		dest, err := runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{DefaultFilename: name, Filters: filters})
+		dest, err := savePath(name, ext, filters)
 		if err != nil || dest == "" {
 			return err
-		}
-		if !strings.EqualFold(filepath.Ext(dest), ext) {
-			// Never silently overwrite a different file than the one the picker confirmed.
-			dest += ext
-			if _, err := os.Stat(dest); !os.IsNotExist(err) {
-				return fmt.Errorf("目标文件已存在，请选择其他文件名")
-			}
 		}
 		if action == "save" {
 			if err := os.WriteFile(dest, data, 0600); err != nil {

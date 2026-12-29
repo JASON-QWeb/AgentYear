@@ -66,11 +66,11 @@ export const WRAPPED_CSS = `
 .hg-root .hg-chrome .hz-transport{pointer-events:auto}
 .hg-root .hz-card{box-shadow:0 0 0 1px rgba(255,255,255,.1)}
 .hg-root .hz-canvas[data-tone="light"] .hz-card{box-shadow:0 0 0 1px rgba(14,16,21,.1),0 18px 40px -24px rgba(14,16,21,.22)}
-.hg-root .hz-themes{background:color-mix(in srgb,var(--hg-bg) 84%,var(--hg-chrome));border:0;border-radius:10px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hg-root .hz-themes{background:var(--secondary);border:0;border-radius:var(--control-radius);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .hg-root .hz-themes button:focus-visible{outline:2px solid var(--hg-chrome);outline-offset:2px}
-.hg-root .hz-themes button{border-radius:7px;font-weight:600;color:var(--hg-dim)}
+.hg-root .hz-themes button{border-radius:inherit;font-size:13px;font-weight:600;color:var(--hg-dim)}
 .hg-root .hz-themes button:hover{color:var(--hg-chrome)}
-.hg-root .hz-themes button[aria-pressed="true"]{background:var(--hg-chrome);color:var(--hg-bg)}
+.hg-root .hz-themes button[aria-pressed="true"]{background:#fff;color:var(--hg-ink)}
 .hg-root .hz-swatch{box-shadow:inset 0 0 0 1px rgba(128,132,144,.7)}
 .hg-curtain{position:absolute;inset:0;z-index:35;overflow:hidden;pointer-events:none;contain:layout style paint;will-change:transform}
 .hg-curtain-inner{position:absolute;inset:0;background:var(--hg-bg);will-change:transform}

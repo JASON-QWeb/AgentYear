@@ -57,10 +57,10 @@ export function layCity(
   /** The corner the sentence takes. Nothing may grow into it. */
   text: { readonly right: number; readonly bottom: number },
   floor: number,
+  ratio = Math.min(3, window.devicePixelRatio || 1),
 ): City | null {
   const first = daily[0];
   if (!first) return null;
-  const ratio = Math.min(3, window.devicePixelRatio || 1);
   const dayOf = (day: string) => Math.round(Date.parse(day) / DAY_MS);
   const start = dayOf(first.day);
   const best = daily.reduce((top, day) => (day.prompts > top.prompts ? day : top));

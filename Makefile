@@ -18,7 +18,7 @@ build/arm64 build/amd64: build/%: $(filter-out %_test.go,$(wildcard *.go)) mac_d
 	mkdir -p build
 	GOARCH=$* go build -trimpath -buildvcs=false -tags sqlite_omit_load_extension -ldflags='-s -w' -o $@ .
 
-build/icons.json: scripts/assets.mjs assets/companions.svg package-lock.json
+build/icons.json: scripts/assets.mjs assets/companions.svg web/styles.css package-lock.json
 	node scripts/assets.mjs
 
 test: build/icons.json

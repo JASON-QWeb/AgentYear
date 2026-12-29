@@ -5,6 +5,8 @@ import { createRoot } from "react-dom/client";
 import { GTProvider, initializeGT } from "gt-react";
 
 import { NameDevices, type DeviceNames, type NameRequest } from "./NameDevices";
+import { exportImages, imageBase64 } from "./exportImages";
+import { canvasPng } from "./story/scene";
 import { StarPrompt, type ImageAction } from "./StarPrompt";
 import { MachineArt } from "./story/machineArt";
 import { WRAPPED_CSS } from "./story/styles";
@@ -25,6 +27,7 @@ import {
   Check,
   Info,
   Download,
+  FileArchive,
   ChevronDown,
 } from "lucide-react";
 import zh from "./zh.json";
@@ -33,7 +36,13 @@ import { title, count, compact, leader, ranking, type Rank } from "./models";
 import { reportOf, type Year, type Snapshot } from "./report";
 
 type Progress = { done: number; total: number };
-type State = Snapshot | Progress | NameRequest | { error: string } | { starPrompt: ImageAction };
+type State =
+  | Snapshot
+  | Progress
+  | NameRequest
+  | { error: string }
+  | { starPrompt: ImageAction }
+  | { imageExport: "saved" | "cancelled" | "failed" };
 declare global {
   interface Window {
     go?: {
@@ -56,7 +65,13 @@ function send(action: string, extra: { year?: number; png?: string; names?: Devi
       extra.year ?? 0,
       extra.png ?? "",
       extra.names ?? {},
-    ).catch(() => window.update({ error: "操作未完成，请检查文件名和访问权限。" }));
+    ).catch(() =>
+      window.update(
+        action === "saveAll"
+          ? { imageExport: "failed" }
+          : { error: "操作未完成，请检查文件名和访问权限。" },
+      ),
+    );
     return;
   }
   window.webkit.messageHandlers.annual.postMessage({ action, ...extra });
@@ -107,9 +122,7 @@ const mark = (
   </svg>
 );
 async function transfer(blob: Blob, action: ImageAction, year: number) {
-  const reader = new FileReader();
-  reader.onload = () => send(action, { year, png: String(reader.result).split(",")[1] });
-  reader.readAsDataURL(blob);
+  send(action, { year, png: await imageBase64(blob) });
 }
 const maximum = (rows: Rank) => Math.max(1, ...chartRows(rows).map((r) => r.tokens));
 const colors = ["#7EF1BE", "#FFD02E", "#A69DFF", "#F08A5D", "#8FD3FF", "#D2D9D7"];
@@ -125,7 +138,7 @@ function chartRows(rows: Rank) {
     },
   ];
 }
-function saveChart(rows: Rank, year: number, total: number) {
+function chartPng(rows: Rank, year: number, total: number) {
   const maxTokens = maximum(rows);
   const c = document.createElement("canvas");
   c.width = 2000;
@@ -165,9 +178,7 @@ function saveChart(rows: Rank, year: number, total: number) {
     ctx.fillRect(740, y - 38, Math.max(4, (720 * r.tokens) / maxTokens), 42);
     text(count(r.tokens), 1890, y, 42, "#F7F3E8", 390, "right");
   });
-  c.toBlob((b) => {
-    if (b) void transfer(b, "save", year);
-  });
+  return canvasPng(c);
 }
 
 function ModelChart({ rows, total }: { rows: Rank; total: number }) {
@@ -202,7 +213,13 @@ function ModelChart({ rows, total }: { rows: Rank; total: number }) {
   );
 }
 
-function Computers({ machines }: { machines: Year["Machines"] }) {
+function Computers({
+  machines,
+  anonymous = false,
+}: {
+  machines: Year["Machines"];
+  anonymous?: boolean;
+}) {
   const entries = Object.entries(machines);
   const unit =
     entries.every(([, m]) => m.Tokens) || !entries.every(([, m]) => m.Prompts)
@@ -236,7 +253,7 @@ function Computers({ machines }: { machines: Year["Machines"] }) {
   }
   return (
     <>
-      <style>{WRAPPED_CSS}</style>
+      {!anonymous && <style>{WRAPPED_CSS}</style>}
       <h2>
         {tr("这一年，你和 Agent 在 ", "You worked with agents on ")}
         <strong>{units(entries.length, "台电脑", "computer")}</strong>
@@ -263,8 +280,9 @@ function Computers({ machines }: { machines: Year["Machines"] }) {
             <div className="computer hz-fade" key={id}>
               <MachineArt kind={kind} lit={share} height={320} delay={300 + i * 100} />
               <span>
-                {m.Name}
-                {suffix}
+                {anonymous && !(sorted.length > 4 && i === 3)
+                  ? tr(`电脑 ${i + 1}`, `Computer ${i + 1}`)
+                  : m.Name + suffix}
               </span>
               <b>
                 {compact(m[by])}
@@ -282,6 +300,7 @@ function IntroSlide({
   id,
   children,
   save,
+  batchButton,
   previous,
   close,
   next,
@@ -289,6 +308,7 @@ function IntroSlide({
   id: "models" | "machines";
   children: ReactNode;
   save?: () => void;
+  batchButton?: ReactNode;
   previous?: () => void;
   close: () => void;
   next: (() => void) | undefined;
@@ -338,6 +358,7 @@ function IntroSlide({
             {tr("保存", "Save")}
           </button>
         )}
+        {!next && batchButton}
         {previous && (
           <button onClick={close}>
             <X />
@@ -541,9 +562,19 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
   const [details, setDetails] = useState(false);
   const [notice, setNotice] = useState("");
   const [story, setStory] = useState<WrappedReport | null>(null);
+  const [batch, setBatch] = useState<Progress | "saved" | "failed" | null>(null);
+  useEffect(() => {
+    if (typeof batch !== "string") return;
+    const timer = window.setTimeout(() => setBatch(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [batch]);
   const [page, setPage] = useState("home");
   useEffect(() => {
     window.update = (x) => {
+      if ("imageExport" in x) {
+        setBatch(x.imageExport === "cancelled" ? null : x.imageExport);
+        return;
+      }
       if ("starPrompt" in x) {
         onStarPrompt(x.starPrompt);
         return;
@@ -601,7 +632,10 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
         "No token counts available. Showing prompt history.",
       ),
     );
+  const exporting = batch !== null && typeof batch !== "string";
   const close = () => {
+    if (exporting) return;
+    setBatch(null);
     setPage("home");
     setStory(null);
   };
@@ -617,6 +651,48 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
       else setNotice("部分会话无法整理，请重新扫描或导入 CSV。");
     }
   };
+  const saveAll = async (card?: () => Promise<Blob>) => {
+    if (!y || exporting) return;
+    setBatch({ done: 0, total: 0 });
+    try {
+      const png = await exportImages({
+        models: total ? () => chartPng(rows, year, total) : undefined,
+        machines: devices > 1 && <Computers machines={y.Machines} anonymous />,
+        report: story,
+        card,
+        progress: (done, total) => setBatch({ done, total }),
+      });
+      send("saveAll", { year, png });
+    } catch {
+      setBatch("failed");
+    }
+  };
+  const batchLabel = () => {
+    if (batch === "saved") return tr("已导出", "Exported");
+    if (batch === "failed") return tr("重试导出", "Retry export");
+    if (!batch) return tr("导出全部图片", "Export all");
+    if (batch.done < batch.total) return `${batch.done + 1} / ${batch.total}`;
+    return tr("导出中…", "Exporting…");
+  };
+  const batchButton = (card?: () => Promise<Blob>) => (
+    <button
+      className="story-control batch-export"
+      data-size="lg"
+      disabled={exporting}
+      title={
+        batch === "failed"
+          ? tr("点击重试导出", "Click to retry the export")
+          : tr(
+              "按顺序将本年回顾保存为一份 ZIP，包含各页 PNG 图片",
+              "Save this year's pages in order as PNGs in one ZIP",
+            )
+      }
+      onClick={() => void saveAll(card)}
+    >
+      <FileArchive />
+      <span aria-live="polite">{batchLabel()}</span>
+    </button>
+  );
   const storyNext = story ? () => setPage("story") : undefined;
   const models = (next: (() => void) | undefined) => (
     <IntroSlide
@@ -624,17 +700,20 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
       id="models"
       close={close}
       next={next}
-      save={() => saveChart(rows, year, total)}
+      save={async () => transfer(await chartPng(rows, year, total), "save", year)}
     >
       <ModelChart rows={rows} total={total} />
     </IntroSlide>
   );
-  if (page === "models") return models(devices > 1 ? () => setPage("machines") : storyNext);
-  if (page === "machines" && y)
-    return (
+  let slide: ReactNode;
+  if (page === "models") {
+    slide = models(devices > 1 ? () => setPage("machines") : storyNext);
+  } else if (page === "machines" && y) {
+    slide = (
       <IntroSlide
         key="machines"
         id="machines"
+        batchButton={total > 0 && batchButton()}
         close={close}
         next={storyNext}
         {...(total ? { previous: () => setPage("models") } : {})}
@@ -642,8 +721,8 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
         <Computers machines={y.Machines} />
       </IntroSlide>
     );
-  if (page === "story" && story)
-    return (
+  } else if (page === "story" && story) {
+    slide = (
       <Boundary
         backup={total ? models(undefined) : <button onClick={close}>{tr("返回", "Back")}</button>}
       >
@@ -654,9 +733,24 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
           onClose={close}
           shareImage={window.go ? undefined : (blob) => transfer(blob, "share", year)}
           saveImage={(blob) => transfer(blob, "save", year)}
+          batchButton={batchButton}
         />
       </Boundary>
     );
+  }
+  if (slide) {
+    return (
+      <>
+        {slide}
+        {batch === "failed" && (
+          <div className="export-error" role="alert">
+            <Info size={18} />
+            {tr("图片导出失败，请在末页重试。", "Export failed. Try again on the last page.")}
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <main className="cover">
       <h1>{title()}</h1>

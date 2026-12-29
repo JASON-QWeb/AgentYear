@@ -48,3 +48,14 @@ for (const name of names) {
 }
 mkdirSync("build", { recursive: true });
 writeFileSync("build/icons.json", JSON.stringify(icons));
+
+// SVG images cannot request external styles or fonts inside the offline web view.
+const font = readFileSync(
+  "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  "base64",
+);
+const sheet = readFileSync("web/styles.css", "utf8").replace(
+  'url("inter.woff2")',
+  `url("data:font/woff2;base64,${font}")`,
+);
+writeFileSync("build/exportStyles.json", JSON.stringify(sheet));

@@ -88,7 +88,7 @@ export function finaleLayout(v: Vp) {
   const cy = Math.round(top + (h - top - bottom - ch) / 2);
   const edge = portrait
     ? cx + (cw * card.pad) / card.width
-    : Math.round(Math.max(side, Math.min(cx, w / 2 - 420)));
+    : Math.round(Math.max(side, Math.min(cx, w / 2 - 460)));
   return { bar, cw, ch, cx, cy, edge, ctlBottom: Math.round(controlsBottom + (TBTN - CTL_H) / 2) };
 }
 
@@ -197,6 +197,7 @@ export function CardStage({
   frame,
   setFrame,
   exportPng,
+  batchButton,
   shareImage,
   saveImage,
   onBack,
@@ -211,6 +212,7 @@ export function CardStage({
   readonly frame: CardFrame;
   readonly setFrame: (next: CardFrame) => void;
   readonly exportPng: () => Promise<Blob>;
+  readonly batchButton?: ReactNode;
   /** Replaces the download inside a phone app. */
   readonly shareImage?: ShareCardImage | undefined;
   /** Replaces copying where the app can save the card itself. */
@@ -275,7 +277,8 @@ export function CardStage({
       return true;
     });
 
-  const gridEdge = portrait ? Math.min(edge, (w - MIN_GRID_WIDTH) / 2) : cx;
+  const gridWidth = batchButton ? Math.min(560, w - 32) : MIN_GRID_WIDTH;
+  const gridEdge = Math.min(portrait ? edge : cx, (w - gridWidth) / 2);
   const saveLabel = shareImage
     ? gt`Share`
     : bar
@@ -345,6 +348,13 @@ export function CardStage({
       {said("save", saveLabel)}
     </Button>
   );
+  const actions = (
+    <>
+      {saveButton}
+      {copy}
+      {batchButton}
+    </>
+  );
 
   return (
     <div className="hz-stage">
@@ -387,8 +397,7 @@ export function CardStage({
             {frames}
           </div>
           <div className="hz-ctl-row hz-fade" style={{ right: edge, bottom: ctlBottom, ...d(700) }}>
-            {copy}
-            {saveButton}
+            {actions}
           </div>
         </>
       ) : (
@@ -398,8 +407,7 @@ export function CardStage({
         >
           <div className="hz-ctl-actions">
             {close}
-            {copy}
-            {saveButton}
+            {actions}
           </div>
           <Button size={size} aria-label={gt`Previous`} onClick={onBack}>
             <ChevronLeftIcon />
@@ -407,8 +415,8 @@ export function CardStage({
           </Button>
           {frames}
           <Button size={size} aria-label={gt`Replay`} onClick={onReplay}>
-            {iconsOnly ? null : <T>Replay</T>}
             <RotateCwIcon />
+            {iconsOnly ? null : <T>Replay</T>}
           </Button>
         </div>
       )}

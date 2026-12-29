@@ -242,6 +242,10 @@ export async function exportScenePng(build: () => Scene): Promise<Blob> {
   if (!ctx) throw new Error("2D canvas is unavailable");
   ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
   drawScene(ctx, scene);
+  return canvasPng(canvas);
+}
+
+export function canvasPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("PNG encoding failed"))),

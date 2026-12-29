@@ -2,8 +2,10 @@ import type { WrappedFamily } from "../stats/history";
 import { type WrappedReport, type WrappedTrend } from "../stats/wrappedReport";
 import { Num, part, Plural, plural, T, useGT, useLocale, Var } from "gt-react";
 import {
+  createContext,
   type CSSProperties,
   type ReactNode,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -21,6 +23,9 @@ import { clamp, d, prefersReducedMotion, smoothPath, transportBottom, type Vp } 
 import * as format from "./format";
 import { blockAt, layThread, paintThread, type Thread } from "./thread";
 import { useWrappedTitle } from "./titles";
+
+/** Export renders the final frame immediately, independent of the screen's motion settings. */
+export const StaticSlideContext = createContext(false);
 
 export type SlideId =
   | "start"
@@ -234,13 +239,14 @@ function Count({
   const formatValue = useStableCallback((value: number) =>
     fmt ? fmt(value) : Math.round(value).toLocaleString("en-US"),
   );
-  const initialVal = prefersReducedMotion() ? to : 0;
+  const instant = useContext(StaticSlideContext) || prefersReducedMotion();
+  const initialVal = instant ? to : 0;
   const initialText = fmt ? fmt(initialVal) : Math.round(initialVal).toLocaleString("en-US");
 
   useEffect(() => {
     const el = spanRef.current;
     if (!el) return;
-    if (prefersReducedMotion()) {
+    if (instant) {
       el.textContent = formatValue(to);
       return;
     }
@@ -259,7 +265,7 @@ function Count({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [to, ms, dur, ease, formatValue]);
+  }, [to, ms, dur, ease, formatValue, instant]);
 
   return <span ref={spanRef}>{initialText}</span>;
 }
@@ -305,9 +311,10 @@ function Passed({
   const zerosRef = useRef<HTMLSpanElement>(null);
   const sorted = [...marks].sort((a, b) => a - b).join(" ");
   const total = format.count(marks.length, locale);
+  const instant = useContext(StaticSlideContext) || prefersReducedMotion();
   useEffect(() => {
     const element = ref.current;
-    if (!element || prefersReducedMotion()) return;
+    if (!element || instant) return;
     const places = sorted.split(" ").map(Number);
     let frame = 0;
     let start = 0;
@@ -324,7 +331,7 @@ function Passed({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [sorted, total, delay, duration, locale]);
+  }, [sorted, total, delay, duration, locale, instant]);
   // The final number holds the width, so the words after it stay put.
   return (
     <span
@@ -340,7 +347,7 @@ function Passed({
       </span>
       <span style={{ position: "absolute", inset: 0, textAlign: "right" }}>
         {zeros ? <span ref={zerosRef} aria-hidden="true" style={{ opacity: 0.22 }} /> : null}
-        <span ref={ref}>{prefersReducedMotion() ? total : format.count(0, locale)}</span>
+        <span ref={ref}>{instant ? total : format.count(0, locale)}</span>
       </span>
     </span>
   );
@@ -2648,6 +2655,7 @@ const THREAD_TIME = 2300;
 export function LongestThreadSlide({ report, vp, threadTitle }: SlideProps) {
   const gt = useGT();
   const locale = useLocale();
+  const isStatic = useContext(StaticSlideContext);
   const { threadId, prompts, days } = report.longestThread!;
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -2659,31 +2667,34 @@ export function LongestThreadSlide({ report, vp, threadTitle }: SlideProps) {
 
   useLayoutEffect(() => {
     const box = boxRef.current!;
-    return observeResize(box, () => {
+    const layout = () => {
       if (box.clientWidth === 0 || box.clientHeight === 0) return;
       setPointed(null);
       setThread(layThread({ threadId, prompts, days }, box.clientWidth, box.clientHeight));
-    });
-  }, [threadId, prompts, days]);
+    };
+    if (isStatic) return layout();
+    return observeResize(box, layout);
+  }, [threadId, prompts, days, isStatic]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const context = canvasRef.current?.getContext("2d");
     if (!context || !thread) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = isStatic ? 2 : Math.min(window.devicePixelRatio || 1, 2);
     context.canvas.width = Math.round(thread.w * ratio);
     context.canvas.height = Math.round(thread.h * ratio);
     let frame = 0;
     const tick = (now: number) => {
       startRef.current = startRef.current ?? now;
-      const t = prefersReducedMotion()
-        ? 1
-        : clamp(0, (now - startRef.current - THREAD_START) / THREAD_TIME, 1);
+      const t =
+        isStatic || prefersReducedMotion()
+          ? 1
+          : clamp(0, (now - startRef.current - THREAD_START) / THREAD_TIME, 1);
       paintThread(context, thread, ratio, easeInOut(t) * thread.length, day);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     tick(performance.now());
     return () => cancelAnimationFrame(frame);
-  }, [thread, day]);
+  }, [thread, day, isStatic]);
 
   const read = (event: { clientX: number; clientY: number; currentTarget: Element }) => {
     if (!thread || performance.now() - (startRef.current ?? Infinity) < THREAD_START + THREAD_TIME)
@@ -2800,6 +2811,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
 /** A clock that keeps going round: one lap is all the hours a day has. */
 export function WorkdaySlide({ report, vp, threadTitle }: SlideProps) {
   const locale = useLocale();
+  const isStatic = useContext(StaticSlideContext);
   const { w, h, m, portrait } = vp;
   const workday = report.workday!;
   const { agentHours, threads } = workday;
@@ -2820,25 +2832,26 @@ export function WorkdaySlide({ report, vp, threadTitle }: SlideProps) {
   const [pointed, setPointed] = useState<ReturnType<typeof partAt>>(null);
   const thread = pointed?.thread ?? null;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const context = canvasRef.current?.getContext("2d");
     if (!context) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = isStatic ? 2 : Math.min(window.devicePixelRatio || 1, 2);
     context.canvas.width = Math.round(radius * 2 * ratio);
     context.canvas.height = Math.round(radius * 2 * ratio);
     const parts = layLaps(workday);
     let frame = 0;
     const tick = (now: number) => {
       startRef.current = startRef.current ?? now;
-      const t = prefersReducedMotion()
-        ? 1
-        : clamp(0, (now - startRef.current - LAPS_START) / LAPS_TIME, 1);
+      const t =
+        isStatic || prefersReducedMotion()
+          ? 1
+          : clamp(0, (now - startRef.current - LAPS_START) / LAPS_TIME, 1);
       paintLaps(context, parts, radius, ratio, easeInOut(t) * laps, thread);
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     tick(performance.now());
     return () => cancelAnimationFrame(frame);
-  }, [workday, laps, radius, thread]);
+  }, [workday, laps, radius, thread, isStatic]);
 
   useLayoutEffect(() => {
     const text = textRef.current!;
@@ -3031,6 +3044,7 @@ const tagSize = (vp: Vp) => (vp.portrait ? 24 : clamp(24, vp.w * 0.026, 46));
 export function TitleSlide({ report, vp }: SlideProps) {
   const gt = useGT();
   const locale = useLocale();
+  const isStatic = useContext(StaticSlideContext);
   const name = useWrappedTitle(report.title);
   const qualification = useQualification(report);
   const { w, h, m, portrait } = vp;
@@ -3064,7 +3078,7 @@ export function TitleSlide({ report, vp }: SlideProps) {
     tag.style.transform = `translate(${x}px, ${top - 12}px) translate(-50%, -100%)`;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const [canvas, text] = [canvasRef.current, textRef.current];
     if (!canvas || !text) return;
     const city = layCity(
@@ -3080,12 +3094,14 @@ export function TitleSlide({ report, vp }: SlideProps) {
           clamp(28, vp.h * 0.05, 56),
       },
       vp.h - transportBottom(vp.h) - 48 - (vp.portrait ? 22 : 30),
+      isStatic ? 2 : undefined,
     );
     cityRef.current = city;
     pointedRef.current = null;
     if (!city) return;
     canvas.width = Math.round(city.w * city.ratio);
     canvas.height = Math.round(city.h * city.ratio);
+    if (isStatic) return show(Infinity);
     const context = canvas.getContext("2d");
     let frame = 0;
     const tick = (now: number) => {
@@ -3098,7 +3114,7 @@ export function TitleSlide({ report, vp }: SlideProps) {
     show(0);
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [report, vp, show]);
+  }, [report, vp, show, isStatic]);
 
   const point = (tower: City["record"] | null) => {
     // Nothing can be read while the city still grows.
