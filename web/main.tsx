@@ -669,7 +669,7 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
   };
   const batchLabel = () => {
     if (batch === "saved") return tr("已导出", "Exported");
-    if (batch === "failed") return tr("导出失败", "Export failed");
+    if (batch === "failed") return tr("重试导出", "Retry export");
     if (!batch) return tr("导出全部图片", "Export all");
     if (batch.done < batch.total) return `${batch.done + 1} / ${batch.total}`;
     return tr("导出中…", "Exporting…");
@@ -701,18 +701,19 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
       close={close}
       next={next}
       save={async () => transfer(await chartPng(rows, year, total), "save", year)}
-      batchButton={batchButton()}
     >
       <ModelChart rows={rows} total={total} />
     </IntroSlide>
   );
-  if (page === "models") return models(devices > 1 ? () => setPage("machines") : storyNext);
-  if (page === "machines" && y)
-    return (
+  let slide: ReactNode;
+  if (page === "models") {
+    slide = models(devices > 1 ? () => setPage("machines") : storyNext);
+  } else if (page === "machines" && y) {
+    slide = (
       <IntroSlide
         key="machines"
         id="machines"
-        batchButton={batchButton()}
+        batchButton={total > 0 && batchButton()}
         close={close}
         next={storyNext}
         {...(total ? { previous: () => setPage("models") } : {})}
@@ -720,8 +721,8 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
         <Computers machines={y.Machines} />
       </IntroSlide>
     );
-  if (page === "story" && story)
-    return (
+  } else if (page === "story" && story) {
+    slide = (
       <Boundary
         backup={total ? models(undefined) : <button onClick={close}>{tr("返回", "Back")}</button>}
       >
@@ -736,6 +737,20 @@ function Recap({ onStarPrompt }: { onStarPrompt: (action: ImageAction) => void }
         />
       </Boundary>
     );
+  }
+  if (slide) {
+    return (
+      <>
+        {slide}
+        {batch === "failed" && (
+          <div className="export-error" role="alert">
+            <Info size={18} />
+            {tr("图片导出失败，请在末页重试。", "Export failed. Try again on the last page.")}
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <main className="cover">
       <h1>{title()}</h1>

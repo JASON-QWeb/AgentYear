@@ -71,7 +71,7 @@ const captionSize = ({ w, h, portrait }: Vp) =>
 export function finaleLayout(v: Vp) {
   const { w, h, m, portrait } = v;
   const insets = readMobileInsets();
-  const bar = !portrait && w >= 960;
+  const bar = !portrait && w >= 820;
   const gap = Math.round(clamp(10, h * 0.018, 18));
   const controlsBottom = transportBottom(h);
   const top = Math.round(

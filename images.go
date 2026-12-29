@@ -32,6 +32,19 @@ func imageExportResult(path, payload string, pickerErr error) string {
 	return "saved"
 }
 
+func validPagePNG(data []byte) bool {
+	// Bound the pixel allocation before decoding. The largest share card is 3200×1800.
+	const maxSide, maxPixels = 4096, 4096 * 2160
+	cfg, err := png.DecodeConfig(bytes.NewReader(data))
+	if err != nil || cfg.Width > maxSide || cfg.Height > maxSide || cfg.Width*cfg.Height > maxPixels {
+		return false
+	}
+	// Decode through IEND to verify the image data and checksums.
+	r := bytes.NewReader(data)
+	_, err = png.Decode(r)
+	return err == nil && r.Len() == 0
+}
+
 // Decode one page at a time. PNGs are already compressed, so store them as-is.
 func writeImageZIP(dst io.Writer, payload string) error {
 	invalid := errors.New("invalid image export")
@@ -54,7 +67,7 @@ func writeImageZIP(dst io.Writer, payload string) error {
 		if count > 20 || dec.Decode(&page) != nil || !slideID.MatchString(page.ID) || len(page.PNG) > 18_000_000 {
 			return invalid
 		}
-		if _, err := png.DecodeConfig(bytes.NewReader(page.PNG)); err != nil {
+		if !validPagePNG(page.PNG) {
 			return invalid
 		}
 		entry, err := archive.CreateHeader(&zip.FileHeader{
